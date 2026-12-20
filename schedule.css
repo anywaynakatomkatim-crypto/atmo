@@ -1,0 +1,1105 @@
+/* ==========================================
+   ATMO SMART SCHEDULE
+   Version 1.0.5
+   Liquid Glass Design
+   ========================================== */
+
+#atmoSchedule {
+  --sch-blue: #78adff;
+  --sch-purple: #ae91ff;
+  --sch-orange: #ffb66c;
+  --sch-cyan: #65d8f7;
+  --sch-red: #ff858e;
+  --sch-green: #62e6ac;
+  --sch-gray: #a9b1c6;
+
+  color: var(--text);
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  animation: schAppear .4s ease both;
+}
+
+#atmoSchedule *,
+#schSheet *,
+#schSheet {
+  box-sizing: border-box;
+}
+
+#atmoSchedule [hidden],
+#schSheet[hidden] {
+  display: none !important;
+}
+
+#atmoSchedule button,
+#schSheet button {
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+@keyframes schAppear {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   ВЕРХНЯЯ ПАНЕЛЬ
+   ========================================== */
+
+.sch-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 22px;
+}
+
+.sch-title {
+  font-size: 31px;
+  line-height: 1.15;
+  font-weight: 750;
+  letter-spacing: -1.2px;
+  margin: 0;
+  color: var(--text);
+}
+
+.sch-subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+.sch-icon-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 25px;
+  transition:
+    transform .2s ease,
+    opacity .2s ease;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.sch-icon-button:active {
+  transform: scale(.88);
+}
+
+.sch-icon-button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.sch-spinning {
+  display: inline-block;
+  animation: schRotate 1s linear infinite;
+}
+
+@keyframes schRotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================
+   КАЛЕНДАРЬ
+   ========================================== */
+
+.sch-month-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 2px 13px;
+}
+
+.sch-month {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.5px;
+  color: var(--text);
+}
+
+.sch-month-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sch-month-button {
+  min-width: 32px;
+  height: 33px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 17px;
+  font-weight: 600;
+  transition: transform .2s ease;
+}
+
+.sch-month-button:active {
+  transform: scale(.9);
+}
+
+.sch-month-button:disabled {
+  opacity: .3;
+}
+
+.sch-today-button {
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 600;
+  background: rgba(138,116,255,.15);
+  padding: 0 12px;
+}
+
+.sch-calendar {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 3px;
+  padding: 7px;
+  border-radius: 25px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  backdrop-filter: blur(30px) saturate(170%);
+  -webkit-backdrop-filter: blur(30px)
+    saturate(170%);
+  overflow: hidden;
+}
+
+.sch-day {
+  position: relative;
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  border-radius: 17px;
+  padding: 10px 0 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+  transition:
+    background .25s ease,
+    transform .2s ease,
+    border-color .25s ease;
+}
+
+.sch-day:active {
+  transform: scale(.9);
+}
+
+.sch-day-name {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .35px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.sch-day-number {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.5px;
+}
+
+.sch-day.is-today {
+  border-color: rgba(149,129,255,.4);
+  background: rgba(149,129,255,.09);
+}
+
+.sch-day.is-selected {
+  background: linear-gradient(
+    145deg,
+    var(--accent),
+    var(--accent2)
+  );
+  border-color: rgba(255,255,255,.24);
+  color: white;
+  box-shadow: 0 6px 18px rgba(85,70,220,.24);
+}
+
+.sch-day.is-selected .sch-day-name {
+  color: rgba(255,255,255,.8);
+}
+
+.sch-day.is-empty:not(.is-selected) {
+  opacity: .55;
+}
+
+.sch-day-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 5px;
+}
+
+.sch-day-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--sch-purple);
+}
+
+.sch-day-dot.exam {
+  background: var(--sch-red);
+  box-shadow: 0 0 6px rgba(255,100,120,.4);
+}
+
+.sch-day-dot.consultation {
+  background: var(--sch-cyan);
+}
+
+.sch-day.is-selected .sch-day-dot {
+  background: white;
+}
+
+.sch-day.is-selected .sch-day-dot.exam {
+  background: #ffced4;
+}
+
+/* ==========================================
+   ФИЛЬТРЫ
+   ========================================== */
+
+.sch-filters {
+  display: flex;
+  gap: 4px;
+  margin-top: 15px;
+  padding: 5px;
+  border-radius: 19px;
+  border: 1px solid var(--border);
+  background: rgba(120,130,180,.075);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.sch-filter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding: 11px 5px;
+  border-radius: 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition:
+    color .2s ease,
+    background .2s ease,
+    transform .2s ease;
+}
+
+.sch-filter:nth-child(2) {
+  flex: 1.65;
+}
+
+.sch-filter.is-active {
+  color: var(--text);
+  border-color: var(--border);
+  background: rgba(155,150,220,.16);
+  box-shadow: 0 4px 12px rgba(0,0,0,.06);
+}
+
+.sch-filter:active {
+  transform: scale(.94);
+}
+
+/* ==========================================
+   СВОДКА ДНЯ
+   ========================================== */
+
+.sch-summary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 19px;
+  padding: 20px;
+  border-radius: 27px;
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(137,108,255,.16),
+      rgba(70,145,255,.055)
+    ),
+    var(--card);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px)
+    saturate(175%);
+}
+
+.sch-summary::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(145,120,255,.23),
+    transparent 70%
+  );
+  right: -42px;
+  top: -72px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.sch-summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.sch-summary-weekday {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.sch-summary-date {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -.9px;
+  margin-top: 5px;
+}
+
+.sch-summary-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  min-height: 59px;
+  padding: 8px 11px;
+  background: rgba(255,255,255,.055);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.sch-summary-number {
+  font-size: 25px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -.7px;
+}
+
+.sch-summary-caption {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.sch-summary-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.sch-summary-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 8px 10px;
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,.045);
+  border-radius: 11px;
+}
+
+.sch-summary-note {
+  margin-top: 13px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   СПИСОК ЗАНЯТИЙ
+   ========================================== */
+
+.sch-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 18px;
+}
+
+.sch-lesson {
+  --lesson-color: var(--sch-gray);
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 17px 17px 17px 20px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  cursor: pointer;
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px)
+    saturate(160%);
+  transform: translateZ(0);
+  transition:
+    transform .2s ease,
+    opacity .3s ease,
+    border-color .3s ease;
+  animation: schLessonAppear .4s ease both;
+  animation-delay: var(--sch-delay,0ms);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes schLessonAppear {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sch-lesson:active {
+  transform: scale(.978);
+}
+
+.sch-lesson::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  bottom: 18px;
+  left: 7px;
+  width: 3px;
+  border-radius: 10px;
+  background: var(--lesson-color);
+}
+
+.sch-lesson[data-category="lecture"] {
+  --lesson-color: var(--sch-blue);
+}
+
+.sch-lesson[data-category="practice"] {
+  --lesson-color: var(--sch-purple);
+}
+
+.sch-lesson[data-category="laboratory"] {
+  --lesson-color: var(--sch-orange);
+}
+
+.sch-lesson[data-category="consultation"] {
+  --lesson-color: var(--sch-cyan);
+}
+
+.sch-lesson[data-category="exam"] {
+  --lesson-color: var(--sch-red);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255,83,110,.1),
+      transparent
+    ),
+    var(--card);
+  border-color: rgba(255,110,135,.23);
+}
+
+.sch-lesson[data-category="credit"] {
+  --lesson-color: var(--sch-green);
+}
+
+.sch-lesson.is-past {
+  filter: saturate(.6);
+}
+
+.sch-lesson.is-past .sch-lesson-subject,
+.sch-lesson.is-past .sch-lesson-bottom {
+  opacity: .63;
+}
+
+.sch-lesson.is-current {
+  border-color: rgba(130,135,255,.5);
+  box-shadow:
+    0 12px 34px rgba(70,60,200,.11),
+    inset 0 0 25px rgba(130,115,255,.035);
+}
+
+.sch-lesson.is-current::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    145deg,
+    rgba(140,115,255,.12),
+    rgba(80,150,255,.035)
+  );
+}
+
+.sch-lesson-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sch-lesson-time {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.2px;
+}
+
+.sch-lesson-number {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sch-lesson-subject {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.32;
+  letter-spacing: -.35px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+
+.sch-lesson-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  margin-top: 11px;
+}
+
+.sch-lesson-type {
+  color: var(--lesson-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sch-lesson-room {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+  flex-shrink: 0;
+  max-width: 48%;
+  overflow-wrap: anywhere;
+}
+
+.sch-lesson-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 11px;
+}
+
+.sch-lesson-tags:empty {
+  display: none;
+}
+
+.sch-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  padding: 6px 9px;
+  background: rgba(145,127,255,.1);
+  color: var(--sch-purple);
+  font-size: 10px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.sch-tag.warning {
+  background: rgba(255,175,65,.1);
+  color: var(--sch-orange);
+}
+
+.sch-tag.conflict {
+  background: rgba(255,105,120,.1);
+  color: var(--sch-red);
+}
+
+.sch-tag.current {
+  background: rgba(80,225,150,.1);
+  color: var(--sch-green);
+}
+
+.sch-tag.completed {
+  background: rgba(150,155,180,.1);
+  color: var(--muted);
+}
+
+/* ==========================================
+   ДИНАМИЧЕСКИЙ ПРОГРЕСС
+   ========================================== */
+
+.sch-live {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.sch-live-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sch-live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--sch-green);
+}
+
+.sch-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sch-green);
+  animation: schPulse 1.7s ease infinite;
+}
+
+@keyframes schPulse {
+  0%,100% {
+    opacity: .55;
+    transform: scale(.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.sch-live-time {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.sch-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: 12px;
+  margin-top: 12px;
+  background: rgba(150,155,190,.15);
+  overflow: hidden;
+}
+
+.sch-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    var(--accent),
+    var(--accent2)
+  );
+  transition: width .7s ease;
+}
+
+.sch-progress-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ==========================================
+   ПЕРЕРЫВЫ И ОКНА
+   ========================================== */
+
+.sch-gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin: 4px 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.sch-gap::before,
+.sch-gap::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.sch-window {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 13px;
+  border-radius: 20px;
+  padding: 15px 17px;
+  background: rgba(105,145,255,.07);
+  border: 1px dashed rgba(130,160,255,.22);
+}
+
+.sch-window-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sch-window-time {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.sch-window-duration {
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--sch-blue);
+}
+
+/* ==========================================
+   СОСТОЯНИЯ ЗАГРУЗКИ И ОШИБОК
+   ========================================== */
+
+.sch-message {
+  margin-top: 18px;
+  padding: 31px 22px;
+  border-radius: 27px;
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+}
+
+.sch-message-icon {
+  font-size: 36px;
+  margin-bottom: 13px;
+}
+
+.sch-message-title {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -.5px;
+}
+
+.sch-message-description {
+  color: var(--muted);
+  margin-top: 9px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.sch-action {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 17px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: linear-gradient(
+    135deg,
+    rgba(150,110,255,.21),
+    rgba(80,150,255,.13)
+  );
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+  transition: transform .2s ease;
+}
+
+.sch-action:active {
+  transform: scale(.97);
+}
+
+.sch-skeleton {
+  margin-top: 13px;
+  height: 119px;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    105deg,
+    rgba(155,155,190,.055) 25%,
+    rgba(170,170,220,.14) 40%,
+    rgba(155,155,190,.055) 65%
+  );
+  background-size: 220% 100%;
+  animation: schShimmer 1.7s linear infinite;
+}
+
+@keyframes schShimmer {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -40% 0;
+  }
+}
+
+/* ==========================================
+   ИСТОЧНИК И СИНХРОНИЗАЦИЯ
+   ========================================== */
+
+.sch-footer {
+  margin: 24px 0 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.85;
+}
+
+.sch-source-link {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.sch-source-link:active {
+  opacity: .6;
+}
+
+/* ==========================================
+   BOTTOM SHEET — КАРТОЧКА ЗАНЯТИЯ
+   ========================================== */
+
+#schSheet {
+  position: fixed;
+  inset: 0;
+  z-index: 7000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 10px;
+  padding-top: calc(
+    18px +
+    max(
+      env(safe-area-inset-top,0px),
+      var(--tg-safe-area-inset-top,0px)
+    ) +
+    var(--tg-content-safe-area-inset-top,0px)
+  );
+  background: rgba(3,5,15,.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: schOverlayAppear .25s ease both;
+}
+
+@keyframes schOverlayAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sch-sheet-content {
+  width: 100%;
+  max-width: 500px;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 21px 22px;
+  padding-bottom: calc(
+    22px +
+    max(
+      env(safe-area-inset-bottom,0px),
+      var(--tg-safe-area-inset-bottom,0px)
+    )
+  );
+  background:
+    linear-gradient(
+      130deg,
+      rgba(145,120,255,.12),
+      rgba(75,135,255,.04)
+    ),
+    var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 32px;
+  box-shadow: 0 -15px 60px rgba(0,0,0,.25);
+  animation: schSheetUp .38s
+    cubic-bezier(.22,1,.36,1) both;
+}
+
+@keyframes schSheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.sch-sheet-handle {
+  width: 42px;
+  height: 5px;
+  border-radius: 10px;
+  background: rgba(155,155,175,.3);
+  margin: 0 auto 20px;
+}
+
+.sch-sheet-type {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.sch-sheet-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.8px;
+  line-height: 1.28;
+  margin: 9px 0 21px;
+  overflow-wrap: anywhere;
+}
+
+.sch-sheet-info {
+  padding: 0 15px;
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+.sch-sheet-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.sch-sheet-row:last-child {
+  border-bottom: none;
+}
+
+.sch-sheet-label {
+  color: var(--muted);
+}
+
+.sch-sheet-value {
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.sch-sheet-close {
+  margin-top: 10px;
+  background: var(--card);
+  color: var(--muted);
+}
+
+/* ==========================================
+   АДАПТАЦИЯ ПОД НЕБОЛЬШИЕ ЭКРАНЫ
+   ========================================== */
+
+@media (max-width: 370px) {
+
+  .sch-title {
+    font-size: 27px;
+  }
+
+  .sch-month {
+    font-size: 17px;
+  }
+
+  .sch-calendar {
+    gap: 1px;
+    padding: 5px;
+  }
+
+  .sch-day {
+    border-radius: 14px;
+  }
+
+  .sch-day-number {
+    font-size: 16px;
+  }
+
+  .sch-filter {
+    font-size: 10px;
+  }
+
+  .sch-lesson-subject {
+    font-size: 16px;
+  }
+
+  .sch-summary {
+    padding: 16px;
+  }
+
+  .sch-summary-date {
+    font-size: 22px;
+  }
+
+}
+
+/* ==========================================
+   УМЕНЬШЕНИЕ АНИМАЦИЙ
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  #atmoSchedule,
+  #atmoSchedule *,
+  #schSheet,
+  #schSheet * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+}
