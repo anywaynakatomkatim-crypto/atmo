@@ -118,7 +118,17 @@
   // ====================================================
   // ПРОВЕРКА АДРЕСА
   // ====================================================
+// =============================================
+// ATMO — SHARED API ENDPOINT
+// Версия 1.0.4
+// =============================================
 
+Object.defineProperty(window, "ATMO_API_URL", {
+  value: ATMO_CLIENT.API_URL,
+  writable: false,
+  configurable: false
+});
+  
   function validateApiUrl() {
 
     let url;
