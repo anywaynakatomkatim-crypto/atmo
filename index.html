@@ -1,0 +1,3647 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover"
+>
+
+<meta name="theme-color" content="#080b14">
+
+<title>Atmo</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+
+:root {
+
+  --bg: #080b14;
+  --card: rgba(255,255,255,.063);
+  --border: rgba(255,255,255,.11);
+
+  --text: #f5f7ff;
+  --muted: #a0abc7;
+
+  --accent: #719aff;
+  --accent2: #a479ff;
+
+  --green: #5ce5b0;
+  --orange: #ffbd79;
+
+  --glow1: rgba(63,93,220,.27);
+  --glow2: rgba(129,61,218,.19);
+
+  --nav: rgba(24,29,49,.86);
+
+}
+
+body[data-theme="oled"] {
+
+  --bg: #000000;
+  --card: rgba(255,255,255,.06);
+  --glow1: transparent;
+  --glow2: transparent;
+  --nav: rgba(15,15,18,.93);
+
+}
+
+body[data-theme="ocean"] {
+
+  --bg: #04151b;
+  --accent: #54d9ef;
+  --accent2: #4199ff;
+
+  --glow1: rgba(0,170,220,.25);
+  --glow2: rgba(19,177,140,.18);
+
+  --nav: rgba(8,36,44,.90);
+
+}
+
+body[data-theme="aurora"] {
+
+  --bg: #100a21;
+  --accent: #c39aff;
+  --accent2: #718aff;
+
+  --glow1: rgba(144,63,235,.30);
+  --glow2: rgba(41,153,191,.21);
+
+  --nav: rgba(36,22,57,.88);
+
+}
+
+* {
+
+  box-sizing: border-box;
+
+  -webkit-tap-highlight-color: transparent;
+
+}
+
+html {
+
+  background: #080b14;
+
+}
+
+body {
+
+  margin: 0;
+
+  min-height: 100vh;
+
+  min-height: 100dvh;
+
+  color: var(--text);
+
+  background: var(--bg);
+
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  transition: background .35s ease;
+
+  overflow-x: hidden;
+
+}
+
+button {
+
+  background: none;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+
+  transition:
+    transform .2s ease,
+    background .25s ease;
+
+}
+
+button:active {
+
+  transform: scale(.955);
+
+}
+
+button:focus-visible {
+
+  outline: 2px solid var(--accent);
+
+  outline-offset: 3px;
+
+}
+
+.background {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 0;
+
+  pointer-events: none;
+
+  background:
+
+    radial-gradient(
+      ellipse at 5% 5%,
+      var(--glow1),
+      transparent 55%
+    ),
+
+    radial-gradient(
+      ellipse at 100% 45%,
+      var(--glow2),
+      transparent 55%
+    );
+
+}
+
+.app {
+
+  position: relative;
+
+  z-index: 1;
+
+  max-width: 510px;
+
+  margin: auto;
+
+  padding:
+
+    calc(
+      17px +
+      max(
+        env(safe-area-inset-top, 0px),
+        var(--tg-safe-area-inset-top, 0px)
+      ) +
+      var(--tg-content-safe-area-inset-top, 0px)
+    )
+
+    17px
+
+    calc(
+      120px +
+      max(
+        env(safe-area-inset-bottom, 0px),
+        var(--tg-safe-area-inset-bottom, 0px)
+      )
+    );
+
+}
+
+.glass {
+
+  background: var(--card);
+
+  border: 1px solid var(--border);
+
+  border-radius: 25px;
+
+  backdrop-filter: blur(25px) saturate(145%);
+
+  -webkit-backdrop-filter:
+    blur(25px) saturate(145%);
+
+  box-shadow:
+
+    inset 0 1px 0 rgba(255,255,255,.065),
+
+    0 10px 35px rgba(0,0,0,.13);
+
+  overflow: hidden;
+
+}
+
+.page {
+
+  display: none;
+
+}
+
+.page.active {
+
+  display: block;
+
+  animation: appear .34s ease;
+
+}
+
+@keyframes appear {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(12px);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform: translateY(0);
+
+  }
+
+}
+
+/* Логотип */
+
+.orbit {
+
+  width: 34px;
+  height: 34px;
+
+  position: relative;
+
+  flex-shrink: 0;
+
+  display: grid;
+
+  place-items: center;
+
+}
+
+.orbit::before {
+
+  content: "";
+
+  width: 24px;
+  height: 24px;
+
+  border-radius: 50%;
+
+  background:
+
+    radial-gradient(
+      circle at 30% 25%,
+      #d9eaff,
+      #799aff 32%,
+      #8655ed 73%,
+      #342a8d
+    );
+
+  box-shadow: 0 0 24px #805cff65;
+
+}
+
+.orbit::after {
+
+  content: "";
+
+  position: absolute;
+
+  width: 36px;
+  height: 12px;
+
+  border: 1.5px solid #c7d7ff;
+
+  border-radius: 50%;
+
+  transform: rotate(-34deg);
+
+}
+
+/* Заставка */
+
+.splash {
+
+  position: fixed;
+
+  inset: 0;
+
+  display: grid;
+
+  place-items: center;
+
+  background:
+
+    radial-gradient(
+      circle at 50% 47%,
+      #22204d,
+      #080b14 65%
+    );
+
+  z-index: 1000;
+
+  transition:
+    opacity .45s ease,
+    visibility .45s ease;
+
+}
+
+.splash.hidden {
+
+  opacity: 0;
+
+  visibility: hidden;
+
+  pointer-events: none;
+
+}
+
+.splash-content {
+
+  text-align: center;
+
+  animation: appear .5s ease;
+
+}
+
+.splash .orbit {
+
+  margin: 0 auto 40px;
+
+  transform: scale(2.4);
+
+}
+
+.splash .orbit::after {
+
+  animation: spin 2s linear infinite;
+
+}
+
+@keyframes spin {
+
+  from {
+
+    transform: rotate(-34deg);
+
+  }
+
+  to {
+
+    transform: rotate(326deg);
+
+  }
+
+}
+
+.splash-title {
+
+  font-size: 45px;
+
+  font-weight: 800;
+
+  letter-spacing: -2px;
+
+}
+
+.splash-subtitle {
+
+  color: #a0abc7;
+
+  font-size: 10px;
+
+  letter-spacing: 4px;
+
+  margin-top: 9px;
+
+}
+
+/* Верхняя панель */
+
+.header {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 21px;
+
+}
+
+.brand {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  font-size: 27px;
+
+  font-weight: 780;
+
+  letter-spacing: -1.5px;
+
+}
+
+.brand-dot {
+
+  color: var(--accent);
+
+}
+
+.avatar {
+
+  width: 42px;
+
+  height: 42px;
+
+  border-radius: 50%;
+
+  background:
+
+    linear-gradient(
+      135deg,
+      var(--accent),
+      var(--accent2)
+    );
+
+  font-weight: 700;
+
+  font-size: 17px;
+
+  border: 1px solid #ffffff45;
+
+  display: grid;
+
+  place-items: center;
+
+  box-shadow: 0 5px 20px #00000024;
+
+}
+
+h1 {
+
+  margin: 0 0 7px;
+
+  font-size: 27px;
+
+  font-weight: 750;
+
+  letter-spacing: -.9px;
+
+  overflow-wrap: anywhere;
+
+}
+
+.muted {
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+  color: var(--muted);
+
+}
+
+.section-title {
+
+  margin: 22px 2px 12px;
+
+  font-size: 18px;
+
+  font-weight: 680;
+
+  letter-spacing: -.4px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+}
+
+.link {
+
+  font-size: 13px;
+
+  color: var(--accent);
+
+  font-weight: 500;
+
+}
+
+.demo-label {
+
+  font-size: 10px;
+
+  padding: 5px 9px;
+
+  border-radius: 12px;
+
+  background: #ffffff0d;
+
+  color: var(--muted);
+
+  letter-spacing: .5px;
+
+}
+
+/* Погода */
+
+.weather {
+
+  margin-top: 18px;
+
+  padding: 15px 17px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  background:
+
+    linear-gradient(
+      115deg,
+      rgba(72,128,232,.31),
+      rgba(137,94,230,.22)
+    );
+
+  position: relative;
+
+}
+
+.weather-left {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+
+}
+
+.weather-icon {
+
+  font-size: 40px;
+
+  line-height: 1;
+
+  animation: cloud 5s ease-in-out infinite;
+
+}
+
+@keyframes cloud {
+
+  0%,100% {
+
+    transform: translateY(0);
+
+  }
+
+  50% {
+
+    transform: translateY(-4px);
+
+  }
+
+}
+
+.temperature {
+
+  font-size: 34px;
+
+  font-weight: 450;
+
+  letter-spacing: -1.7px;
+
+}
+
+.weather-city {
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+}
+
+.weather-right {
+
+  text-align: right;
+
+}
+
+.weather .muted {
+
+  font-size: 11px;
+
+  color: #c2cdee;
+
+}
+
+/* Atmo Live */
+
+.live {
+
+  margin-top: 16px;
+
+  padding: 19px;
+
+  position: relative;
+
+  background:
+
+    linear-gradient(
+      135deg,
+      rgba(80,114,220,.27),
+      rgba(132,85,206,.18)
+    );
+
+}
+
+.live-top {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  gap: 7px;
+
+}
+
+.live-status {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color: #a9c4ff;
+
+  font-size: 11px;
+
+  font-weight: 650;
+
+  letter-spacing: 1px;
+
+}
+
+.live-dot {
+
+  width: 7px;
+
+  height: 7px;
+
+  background: var(--green);
+
+  border-radius: 50%;
+
+  animation: pulse 2s infinite;
+
+}
+
+@keyframes pulse {
+
+  0%,100% {
+
+    box-shadow: 0 0 0 0 #5ce5b050;
+
+  }
+
+  50% {
+
+    box-shadow: 0 0 0 6px #5ce5b000;
+
+  }
+
+}
+
+.badge {
+
+  display: inline-block;
+
+  background: #ffffff10;
+
+  padding: 6px 10px;
+
+  border-radius: 20px;
+
+  color: #c9d5f7;
+
+  font-size: 11px;
+
+}
+
+.live-title {
+
+  margin: 17px 0 6px;
+
+  font-size: 23px;
+
+  font-weight: 720;
+
+  letter-spacing: -.5px;
+
+}
+
+.live-details {
+
+  display: flex;
+
+  gap: 17px;
+
+  flex-wrap: wrap;
+
+  font-size: 14px;
+
+  margin: 16px 0;
+
+}
+
+.track {
+
+  height: 6px;
+
+  background: #ffffff13;
+
+  border-radius: 15px;
+
+  overflow: hidden;
+
+}
+
+.fill {
+
+  width: 48%;
+
+  height: 100%;
+
+  border-radius: 15px;
+
+  background:
+
+    linear-gradient(
+      90deg,
+      var(--accent),
+      var(--accent2)
+    );
+
+  transition: width .45s ease;
+
+}
+
+.live-bottom {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-top: 13px;
+
+}
+
+.timer {
+
+  font-size: 23px;
+
+  color: #aec4ff;
+
+  font-weight: 700;
+
+  font-variant-numeric: tabular-nums;
+
+  letter-spacing: -.6px;
+
+}
+
+/* Виджеты */
+
+.widgets {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(3,minmax(0,1fr));
+
+  gap: 10px;
+
+  margin-top: 15px;
+
+}
+
+.widget {
+
+  width: 100%;
+
+  padding: 15px 11px;
+
+  text-align: left;
+
+  border-radius: 22px;
+
+  min-width: 0;
+
+}
+
+.widget-symbol {
+
+  color: var(--accent);
+
+  font-size: 19px;
+
+  margin-bottom: 12px;
+
+}
+
+.widget-value {
+
+  font-size: 26px;
+
+  font-weight: 750;
+
+  letter-spacing: -.7px;
+
+}
+
+.widget-name {
+
+  color: var(--muted);
+
+  font-size: 11px;
+
+  margin-top: 5px;
+
+}
+
+.widget:nth-child(2) {
+
+  background: #a379ff14;
+
+}
+
+.widget:nth-child(3) {
+
+  background: #54edc30d;
+
+}
+
+/* План дня */
+
+.plan {
+
+  padding: 17px;
+
+}
+
+.plan-header {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  margin-bottom: 18px;
+
+  font-size: 15px;
+
+  font-weight: 600;
+
+}
+
+.plan-times {
+
+  display: flex;
+
+  justify-content: space-between;
+
+  text-align: center;
+
+}
+
+.plan-time {
+
+  font-size: 20px;
+
+  font-weight: 650;
+
+  letter-spacing: -.5px;
+
+}
+
+.plan-times .muted {
+
+  margin-top: 5px;
+
+  font-size: 12px;
+
+}
+
+.plan-arrow {
+
+  align-self: center;
+
+  color: #8390b4;
+
+  padding-bottom: 15px;
+
+}
+
+/* Прогресс */
+
+.progress-card {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 16px;
+
+  padding: 17px;
+
+}
+
+.ring {
+
+  height: 71px;
+
+  width: 71px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  display: grid;
+
+  place-items: center;
+
+  background:
+
+    conic-gradient(
+      #7f8eff 25%,
+      #ffffff10 25%
+    );
+
+}
+
+.ring-inside {
+
+  width: 59px;
+
+  height: 59px;
+
+  border-radius: 50%;
+
+  background: #171e32;
+
+  display: grid;
+
+  place-items: center;
+
+  font-weight: 700;
+
+  font-size: 16px;
+
+}
+
+/* Расписание */
+
+.week {
+
+  display: flex;
+
+  gap: 5px;
+
+  margin: 22px 0;
+
+}
+
+.day {
+
+  flex: 1;
+
+  min-width: 0;
+
+  border-radius: 17px;
+
+  background: #ffffff08;
+
+  border: 1px solid #ffffff0d;
+
+  padding: 12px 0;
+
+  color: var(--muted);
+
+  font-size: 12px;
+
+}
+
+.day strong {
+
+  display: block;
+
+  margin-top: 8px;
+
+  font-size: 16px;
+
+  color: white;
+
+}
+
+.day.selected {
+
+  background:
+
+    linear-gradient(
+      145deg,
+      var(--accent),
+      var(--accent2)
+    );
+
+  color: white;
+
+  box-shadow: 0 6px 17px #704bea35;
+
+}
+
+.schedule-item {
+
+  padding: 17px;
+
+  display: flex;
+
+  gap: 14px;
+
+  margin-bottom: 12px;
+
+}
+
+.schedule-time {
+
+  min-width: 47px;
+
+  font-size: 15px;
+
+  font-weight: 650;
+
+}
+
+.schedule-time small {
+
+  display: block;
+
+  font-size: 12px;
+
+  color: var(--muted);
+
+  margin-top: 7px;
+
+  font-weight: 400;
+
+}
+
+.schedule-line {
+
+  width: 3px;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  background: var(--accent);
+
+}
+
+.item-title {
+
+  font-size: 16px;
+
+  font-weight: 620;
+
+  margin-bottom: 6px;
+
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
+
+}
+
+.item-room {
+
+  color: #c1cced;
+
+  margin-top: 10px;
+
+  font-size: 13px;
+
+}
+
+/* Задания */
+
+.task {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 13px;
+
+  padding: 16px;
+
+  margin-bottom: 12px;
+
+}
+
+.check {
+
+  width: 25px;
+
+  height: 25px;
+
+  border-radius: 50%;
+
+  flex-shrink: 0;
+
+  display: grid;
+
+  place-items: center;
+
+  border: 2px solid #909dbd;
+
+  margin-top: 1px;
+
+  font-weight: 800;
+
+}
+
+.task.completed .check {
+
+  background: var(--green);
+
+  border-color: var(--green);
+
+  color: #092c20;
+
+}
+
+.task.completed .item-title {
+
+  text-decoration: line-through;
+
+  color: var(--muted);
+
+}
+
+/* Сервисы и профиль */
+
+.service {
+
+  width: 100%;
+
+  padding: 16px;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 14px;
+
+  text-align: left;
+
+  margin-bottom: 12px;
+
+}
+
+.service-icon {
+
+  width: 46px;
+
+  height: 46px;
+
+  flex-shrink: 0;
+
+  border-radius: 16px;
+
+  background: #ffffff0b;
+
+  display: grid;
+
+  place-items: center;
+
+  font-size: 23px;
+
+}
+
+.service-content {
+
+  flex: 1;
+
+  min-width: 0;
+
+}
+
+.service-arrow {
+
+  font-size: 22px;
+
+  color: var(--muted);
+
+}
+
+.profile-top {
+
+  text-align: center;
+
+  padding: 23px 0;
+
+}
+
+.profile-avatar {
+
+  width: 88px;
+
+  height: 88px;
+
+  margin: 0 auto 15px;
+
+  border-radius: 50%;
+
+  display: grid;
+
+  place-items: center;
+
+  background:
+
+    linear-gradient(
+      145deg,
+      var(--accent),
+      var(--accent2)
+    );
+
+  font-size: 34px;
+
+  font-weight: 750;
+
+  box-shadow: 0 10px 35px #7261f740;
+
+}
+
+.profile-name {
+
+  font-size: 23px;
+
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+
+}
+
+.settings {
+
+  padding: 4px 17px;
+
+}
+
+.setting {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 16px 0;
+
+  border-bottom: 1px solid #ffffff0c;
+
+  font-size: 14px;
+
+}
+
+.setting:last-child {
+
+  border: 0;
+
+}
+
+.themes {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(2,minmax(0,1fr));
+
+  gap: 12px;
+
+}
+
+.theme {
+
+  padding: 15px;
+
+  text-align: left;
+
+  font-size: 14px;
+
+}
+
+.theme-preview {
+
+  width: 100%;
+
+  height: 65px;
+
+  border-radius: 16px;
+
+  margin-bottom: 12px;
+
+  border: 1px solid #ffffff18;
+
+}
+
+.theme.selected {
+
+  border-color: var(--accent);
+
+}
+
+.version {
+
+  text-align: center;
+
+  font-size: 11px;
+
+  color: #8b97b5;
+
+  margin-top: 25px;
+
+  line-height: 1.8;
+
+}
+
+/* Нижняя навигация */
+
+.nav {
+
+  position: fixed;
+
+  z-index: 100;
+
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  bottom:
+
+    calc(
+      12px +
+      max(
+        env(safe-area-inset-bottom, 0px),
+        var(--tg-safe-area-inset-bottom, 0px)
+      )
+    );
+
+  width: calc(100% - 28px);
+
+  max-width: 470px;
+
+  display: flex;
+
+  padding: 6px;
+
+  border-radius: 32px;
+
+  background: var(--nav);
+
+  border: 1px solid #ffffff21;
+
+  backdrop-filter: blur(35px) saturate(180%);
+
+  -webkit-backdrop-filter:
+    blur(35px) saturate(180%);
+
+  box-shadow:
+
+    0 12px 35px #00000066,
+
+    inset 0 1px 0 #ffffff18;
+
+}
+
+.nav-button {
+
+  flex: 1;
+
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 5px;
+
+  padding: 9px 0;
+
+  border-radius: 25px;
+
+  color: #98a3c0;
+
+  font-size: 10px;
+
+  transition: all .25s ease;
+
+}
+
+.nav-button.active {
+
+  color: var(--accent);
+
+  background: #829fff20;
+
+  box-shadow: inset 0 1px 0 #ffffff0d;
+
+}
+
+.nav-button svg {
+
+  width: 23px;
+
+  height: 23px;
+
+  fill: none;
+
+  stroke: currentColor;
+
+  stroke-width: 1.8;
+
+  stroke-linecap: round;
+
+  stroke-linejoin: round;
+
+}
+
+/* Всплывающие сообщения */
+
+.toast {
+
+  position: fixed;
+
+  z-index: 300;
+
+  left: 50%;
+
+  bottom: calc(110px + env(safe-area-inset-bottom));
+
+  transform: translate(-50%,15px);
+
+  max-width: 90%;
+
+  width: max-content;
+
+  padding: 13px 19px;
+
+  background: #303855;
+
+  border: 1px solid #ffffff20;
+
+  border-radius: 19px;
+
+  color: white;
+
+  font-size: 13px;
+
+  text-align: center;
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  transition: all .25s ease;
+
+}
+
+.toast.show {
+
+  transform: translate(-50%,0);
+
+  opacity: 1;
+
+}
+
+@media(max-width:360px) {
+
+  .app {
+
+    padding-left: 12px;
+
+    padding-right: 12px;
+
+  }
+
+  h1 {
+
+    font-size: 24px;
+
+  }
+
+  .widget {
+
+    padding: 13px 9px;
+
+  }
+
+  .weather-icon {
+
+    font-size: 32px;
+
+  }
+
+  .weather-left {
+
+    gap: 8px;
+
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+  *, *::before, *::after {
+
+    animation: none !important;
+
+    transition: none !important;
+
+  }
+
+}
+
+</style>
+
+</head>
+
+<body data-theme="midnight">
+
+<div class="background"></div>
+
+<!-- ЗАСТАВКА -->
+
+<div class="splash" id="splash">
+
+  <div class="splash-content">
+
+    <div class="orbit"></div>
+
+    <div class="splash-title">
+
+      atmo<span class="brand-dot">.</span>
+
+    </div>
+
+    <div class="splash-subtitle">
+
+      STUDENT ASSISTANT
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ПРИЛОЖЕНИЕ -->
+
+<main class="app">
+
+  <header class="header">
+
+    <div class="brand">
+
+      <div class="orbit"></div>
+
+      <span>
+        atmo<span class="brand-dot">.</span>
+      </span>
+
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px">
+
+      <span class="demo-label">
+
+        DEMO
+
+      </span>
+
+      <button
+        class="avatar"
+        id="avatar"
+        aria-label="Профиль"
+        onclick="openPage('profile')">
+
+        A
+
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+
+  <section class="page active" id="home">
+
+    <h1 id="greeting">
+
+      Добрый день! 👋
+
+    </h1>
+
+    <div class="muted" id="today"></div>
+
+    <div class="glass weather">
+
+      <div class="weather-left">
+
+        <div class="weather-icon">
+
+          🌨️
+
+        </div>
+
+        <div>
+
+          <div class="temperature">
+
+            −17°
+
+          </div>
+
+          <div class="muted">
+
+            Ощущается как −23°
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="weather-right">
+
+        <div class="weather-city">
+
+          Челябинск
+
+        </div>
+
+        <div class="muted">
+
+          Небольшой снег
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ATMO LIVE -->
+
+    <div class="glass live">
+
+      <div class="live-top">
+
+        <div class="live-status">
+
+          <span class="live-dot"></span>
+
+          ATMO LIVE
+
+        </div>
+
+        <button
+          class="badge"
+          onclick="changeLive()">
+
+          Сменить режим ↻
+
+        </button>
+
+      </div>
+
+      <div class="live-title" id="liveTitle"></div>
+
+      <div class="muted" id="liveDescription"></div>
+
+      <div class="live-details" id="liveDetails"></div>
+
+      <div class="track">
+
+        <div class="fill" id="liveFill"></div>
+
+      </div>
+
+      <div class="live-bottom">
+
+        <div class="muted" id="timerLabel"></div>
+
+        <div class="timer" id="timer"></div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ВИДЖЕТЫ -->
+
+    <div class="widgets">
+
+      <button
+        class="glass widget"
+        onclick="openPage('schedule')">
+
+        <div class="widget-symbol">▦</div>
+
+        <div class="widget-value">6</div>
+
+        <div class="widget-name">Занятий</div>
+
+      </button>
+
+      <button
+        class="glass widget"
+        onclick="openPage('tasks')">
+
+        <div class="widget-symbol">☑</div>
+
+        <div
+          class="widget-value"
+          id="activeCount">
+
+          3
+
+        </div>
+
+        <div class="widget-name">Задания</div>
+
+      </button>
+
+      <button
+        class="glass widget"
+        onclick="openPage('exams')">
+
+        <div class="widget-symbol">◇</div>
+
+        <div class="widget-value">2</div>
+
+        <div class="widget-name">Экзамена</div>
+
+      </button>
+
+    </div>
+
+
+    <!-- ПЛАН НА ЗАВТРА -->
+
+    <div class="section-title">
+
+      План на завтра
+
+      <button
+        class="link"
+        onclick="openPage('drive')">
+
+        Подробнее ↗
+
+      </button>
+
+    </div>
+
+    <div class="glass plan">
+
+      <div class="plan-header">
+
+        <span>🚗 Поездка в университет</span>
+
+        <span class="badge">32 мин</span>
+
+      </div>
+
+      <div class="plan-times">
+
+        <div>
+
+          <div class="plan-time">06:28</div>
+
+          <div class="muted">Подъём</div>
+
+        </div>
+
+        <div class="plan-arrow">→</div>
+
+        <div>
+
+          <div class="plan-time">07:18</div>
+
+          <div class="muted">Выезд</div>
+
+        </div>
+
+        <div class="plan-arrow">→</div>
+
+        <div>
+
+          <div class="plan-time">08:00</div>
+
+          <div class="muted">Пара</div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ПРОГРЕСС -->
+
+    <div class="section-title">
+
+      Учебный прогресс
+
+    </div>
+
+    <div class="glass progress-card">
+
+      <div class="ring" id="ring">
+
+        <div class="ring-inside" id="percent">
+
+          25%
+
+        </div>
+
+      </div>
+
+      <div style="flex:1">
+
+        <div class="item-title">
+
+          Домашние задания
+
+        </div>
+
+        <div class="muted" id="progressText"></div>
+
+        <div
+          class="track"
+          style="margin-top:12px">
+
+          <div
+            class="fill"
+            id="taskFill">
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- РАСПИСАНИЕ -->
+
+  <section class="page" id="schedule">
+
+    <h1>Расписание</h1>
+
+    <div class="muted">
+
+      Демонстрация · 21–27 декабря 2026
+
+    </div>
+
+    <div class="week" id="week"></div>
+
+    <div id="lessons"></div>
+
+    <div class="version">
+
+      <a
+        href="https://www.susu.ru/students/schedules/1048/group/3252"
+        target="_blank"
+        rel="noopener"
+        style="color:var(--accent)">
+
+        Источник расписания — ЮУрГУ
+
+      </a>
+
+    </div>
+
+  </section>
+
+
+  <!-- ЗАДАНИЯ -->
+
+  <section class="page" id="tasks">
+
+    <h1>Мои задания</h1>
+
+    <div class="muted">
+
+      Отмечай выполненные задания
+
+    </div>
+
+    <div class="section-title">
+
+      Активные
+
+    </div>
+
+    <div id="activeTasks"></div>
+
+    <div class="section-title">
+
+      Завершённые
+
+    </div>
+
+    <div id="doneTasks"></div>
+
+  </section>
+
+
+  <!-- СЕРВИСЫ -->
+
+  <section class="page" id="services">
+
+    <h1>Сервисы</h1>
+
+    <div class="muted">
+
+      Экосистема Atmo
+
+    </div>
+
+    <div style="height:22px"></div>
+
+    <div id="servicesList"></div>
+
+  </section>
+
+
+  <!-- ЭКЗАМЕНЫ -->
+
+  <section class="page" id="exams">
+
+    <button
+      class="link"
+      onclick="openPage('services')">
+
+      ‹ Назад
+
+    </button>
+
+    <div style="height:18px"></div>
+
+    <h1>Atmo Study</h1>
+
+    <div class="muted">
+
+      Подготовка к сессии
+
+    </div>
+
+    <div style="height:20px"></div>
+
+    <div class="glass plan">
+
+      <span class="badge">
+
+        24 декабря · 11:30
+
+      </span>
+
+      <div class="live-title">
+
+        Дополнительные главы
+        математического анализа
+
+      </div>
+
+      <div class="muted">
+
+        Аудитория 354/3
+
+      </div>
+
+      <div style="height:18px"></div>
+
+      <div class="muted">
+
+        Подготовка — 60%
+
+      </div>
+
+      <div class="track" style="margin-top:10px">
+
+        <div class="fill" style="width:60%"></div>
+
+      </div>
+
+    </div>
+
+    <div style="height:15px"></div>
+
+    <div class="glass plan">
+
+      <span class="badge">
+
+        25 декабря · 08:00
+
+      </span>
+
+      <div class="live-title">
+
+        Физика
+
+      </div>
+
+      <div class="muted">
+
+        Аудитория 428/1
+
+      </div>
+
+      <div style="height:18px"></div>
+
+      <div class="muted">
+
+        Подготовка — 30%
+
+      </div>
+
+      <div class="track" style="margin-top:10px">
+
+        <div class="fill" style="width:30%"></div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- АВТОМОБИЛЬ -->
+
+  <section class="page" id="drive">
+
+    <button
+      class="link"
+      onclick="openPage('services')">
+
+      ‹ Назад
+
+    </button>
+
+    <div style="height:18px"></div>
+
+    <h1>Atmo Drive</h1>
+
+    <div class="muted">
+
+      Планирование поездок
+
+    </div>
+
+    <div style="height:20px"></div>
+
+    <div class="glass plan">
+
+      <div style="font-size:65px;text-align:center">
+
+        🚗
+
+      </div>
+
+      <div class="live-title">
+
+        Поездка в ЮУрГУ
+
+      </div>
+
+      <div class="setting">
+
+        <span>Дорога</span>
+
+        <span class="muted">25 мин</span>
+
+      </div>
+
+      <div class="setting">
+
+        <span>Парковка</span>
+
+        <span class="muted">7 мин</span>
+
+      </div>
+
+      <div class="setting">
+
+        <span>Запас времени</span>
+
+        <span class="muted">10 мин</span>
+
+      </div>
+
+      <div class="setting">
+
+        <span>Выезд</span>
+
+        <span class="muted">07:18</span>
+
+      </div>
+
+    </div>
+
+    <div style="height:15px"></div>
+
+    <button
+      class="glass service"
+      onclick="openMap()">
+
+      <div class="service-icon">📍</div>
+
+      <div class="service-content">
+
+        <div class="item-title">
+
+          Открыть 2ГИС
+
+        </div>
+
+        <div class="muted">
+
+          Найти ЮУрГУ
+
+        </div>
+
+      </div>
+
+      <div class="service-arrow">↗</div>
+
+    </button>
+
+  </section>
+
+
+  <!-- ПРОФИЛЬ -->
+
+  <section class="page" id="profile">
+
+    <h1>Профиль</h1>
+
+    <div class="profile-top">
+
+      <div
+        class="profile-avatar"
+        id="profileAvatar">
+
+        A
+
+      </div>
+
+      <div
+        class="profile-name"
+        id="profileName">
+
+        Пользователь Atmo
+
+      </div>
+
+      <div
+        class="muted"
+        id="telegramStatus"
+        style="margin-top:7px">
+
+        Браузер
+
+      </div>
+
+    </div>
+
+    <div class="section-title">
+
+      Оформление
+
+    </div>
+
+    <div class="themes">
+
+      <button
+        class="glass theme"
+        data-theme-name="midnight"
+        onclick="setTheme('midnight')">
+
+        <div
+          class="theme-preview"
+          style="background:linear-gradient(135deg,#080b14,#304884,#7757c6)">
+
+        </div>
+
+        Midnight
+
+      </button>
+
+      <button
+        class="glass theme"
+        data-theme-name="oled"
+        onclick="setTheme('oled')">
+
+        <div
+          class="theme-preview"
+          style="background:linear-gradient(135deg,#000,#181818)">
+
+        </div>
+
+        OLED Black
+
+      </button>
+
+      <button
+        class="glass theme"
+        data-theme-name="ocean"
+        onclick="setTheme('ocean')">
+
+        <div
+          class="theme-preview"
+          style="background:linear-gradient(135deg,#03191e,#127a94,#43ceca)">
+
+        </div>
+
+        Ocean
+
+      </button>
+
+      <button
+        class="glass theme"
+        data-theme-name="aurora"
+        onclick="setTheme('aurora')">
+
+        <div
+          class="theme-preview"
+          style="background:linear-gradient(135deg,#170c2d,#8542c5,#4fb7bc)">
+
+        </div>
+
+        Aurora
+
+      </button>
+
+    </div>
+
+    <div class="section-title">
+
+      Система
+
+    </div>
+
+    <div class="glass settings">
+
+      <div class="setting">
+
+        <span>Приложение</span>
+
+        <span class="muted">Atmo</span>
+
+      </div>
+
+      <div class="setting">
+
+        <span>Версия</span>
+
+        <span class="muted">1.0.2</span>
+
+      </div>
+
+      <div class="setting">
+
+        <span>Telegram Mini App</span>
+
+        <span
+          class="muted"
+          id="tgConnection">
+
+          Проверка
+
+        </span>
+
+      </div>
+
+      <div class="setting">
+
+        <span>База данных</span>
+
+        <span class="muted">
+
+          Не подключена
+
+        </span>
+
+      </div>
+
+      <div class="setting">
+
+        <span>Режим</span>
+
+        <span class="muted">
+
+          Прототип
+
+        </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <div class="version">
+
+    atmo. · 1.0.2
+
+    <br>
+
+    Демонстрационные данные
+
+    <br>
+
+    Неофициальное студенческое приложение
+
+  </div>
+
+</main>
+
+
+<!-- НАВИГАЦИЯ -->
+
+<nav class="nav">
+
+  <button
+    class="nav-button active"
+    data-page="home"
+    onclick="openPage('home')">
+
+    <svg viewBox="0 0 24 24">
+
+      <path d="M3 10L12 3L21 10V20H15V14H9V20H3Z"/>
+
+    </svg>
+
+    Главная
+
+  </button>
+
+  <button
+    class="nav-button"
+    data-page="schedule"
+    onclick="openPage('schedule')">
+
+    <svg viewBox="0 0 24 24">
+
+      <rect x="3" y="5" width="18" height="16" rx="4"/>
+
+      <path d="M7 3V7M17 3V7M3 10H21"/>
+
+      <path d="M7 14H9M12 14H14M7 17H9M12 17H14"/>
+
+    </svg>
+
+    Пары
+
+  </button>
+
+  <button
+    class="nav-button"
+    data-page="tasks"
+    onclick="openPage('tasks')">
+
+    <svg viewBox="0 0 24 24">
+
+      <rect x="4" y="3" width="16" height="18" rx="4"/>
+
+      <path d="M8 8H16M8 12H13M8 16L10 18L16 12"/>
+
+    </svg>
+
+    Задания
+
+  </button>
+
+  <button
+    class="nav-button"
+    data-page="services"
+    onclick="openPage('services')">
+
+    <svg viewBox="0 0 24 24">
+
+      <rect x="3" y="3" width="7" height="7" rx="2"/>
+
+      <rect x="14" y="3" width="7" height="7" rx="2"/>
+
+      <rect x="3" y="14" width="7" height="7" rx="2"/>
+
+      <rect x="14" y="14" width="7" height="7" rx="2"/>
+
+    </svg>
+
+    Сервисы
+
+  </button>
+
+  <button
+    class="nav-button"
+    data-page="profile"
+    onclick="openPage('profile')">
+
+    <svg viewBox="0 0 24 24">
+
+      <circle cx="12" cy="7.5" r="4"/>
+
+      <path d="M4 21V19C4 15 8 13 12 13C16 13 20 15 20 19V21"/>
+
+    </svg>
+
+    Профиль
+
+  </button>
+
+</nav>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+
+// ========================================
+// ATMO v1.0.2
+// ========================================
+
+const tg = window.Telegram?.WebApp;
+
+const inTelegram = Boolean(
+  tg && tg.initData
+);
+
+const $ = id => document.getElementById(id);
+
+
+// ========================================
+// Подключение Telegram
+// ========================================
+
+function initTelegram() {
+
+  if (!inTelegram) {
+
+    $("tgConnection").textContent =
+      "Браузер";
+
+    return;
+
+  }
+
+  try {
+
+    tg.ready();
+
+    tg.expand();
+
+    if (tg.isVersionAtLeast("6.1")) {
+
+      tg.setHeaderColor("#080b14");
+
+      tg.setBackgroundColor("#080b14");
+
+    }
+
+  } catch (error) {
+
+    console.log("Telegram UI:", error);
+
+  }
+
+  $("tgConnection").textContent =
+    "Подключено";
+
+  $("telegramStatus").textContent =
+    "Telegram Mini App";
+
+  // Только визуальная персонализация.
+  // Это ещё не серверная авторизация.
+
+  const user = tg.initDataUnsafe?.user;
+
+  if (user && user.first_name) {
+
+    const name = user.first_name;
+
+    const initial =
+      Array.from(name)[0].toUpperCase();
+
+    $("avatar").textContent = initial;
+
+    $("profileAvatar").textContent = initial;
+
+    $("profileName").textContent = name;
+
+  }
+
+}
+
+
+// ========================================
+// Виброотклик
+// ========================================
+
+function haptic() {
+
+  try {
+
+    if (
+      inTelegram &&
+      tg.isVersionAtLeast("6.1")
+    ) {
+
+      tg.HapticFeedback.selectionChanged();
+
+    }
+
+  } catch (error) {}
+
+}
+
+
+// ========================================
+// Навигация
+// ========================================
+
+function openPage(page) {
+
+  const target = $(page);
+
+  if (!target) return;
+
+  haptic();
+
+  document.querySelectorAll(".page")
+    .forEach(element => {
+
+      element.classList.remove("active");
+
+    });
+
+  target.classList.add("active");
+
+  const selected = ["drive","exams"]
+    .includes(page)
+      ? "services"
+      : page;
+
+  document.querySelectorAll(".nav-button")
+    .forEach(button => {
+
+      button.classList.toggle(
+
+        "active",
+
+        button.dataset.page === selected
+
+      );
+
+    });
+
+  window.scrollTo(0,0);
+
+}
+
+
+// ========================================
+// Приветствие
+// ========================================
+
+function greeting() {
+
+  const now = new Date();
+
+  const hour = Number(
+
+    new Intl.DateTimeFormat("ru-RU", {
+
+      timeZone: "Asia/Yekaterinburg",
+
+      hour: "2-digit",
+
+      hourCycle: "h23"
+
+    }).format(now)
+
+  );
+
+  let text = "Доброй ночи";
+
+  let icon = "🌙";
+
+  if (hour >= 5 && hour < 12) {
+
+    text = "Доброе утро";
+
+    icon = "☀️";
+
+  } else if (hour >= 12 && hour < 18) {
+
+    text = "Добрый день";
+
+    icon = "👋";
+
+  } else if (hour >= 18 && hour < 23) {
+
+    text = "Добрый вечер";
+
+    icon = "🌙";
+
+  }
+
+  const name = inTelegram
+    ? tg.initDataUnsafe?.user?.first_name
+    : "";
+
+  $("greeting").textContent =
+
+    text +
+
+    (name ? ", " + name : "") +
+
+    "! " + icon;
+
+  const date = new Intl.DateTimeFormat(
+
+    "ru-RU",
+
+    {
+
+      timeZone: "Asia/Yekaterinburg",
+
+      weekday: "long",
+
+      day: "numeric",
+
+      month: "long"
+
+    }
+
+  ).format(now);
+
+  $("today").textContent =
+
+    date.charAt(0).toUpperCase() +
+
+    date.slice(1);
+
+}
+
+
+// ========================================
+// ATMO LIVE — демонстрационные режимы
+// ========================================
+
+const liveModes = [
+
+  {
+
+    title: "Физика",
+
+    description:
+      "Лабораторная работа · Следующая пара",
+
+    details:
+      ["15:20 — 16:55","📍 345о/1"],
+
+    label: "До начала",
+
+    remaining: 23 * 60,
+
+    total: 30 * 60
+
+  },
+
+  {
+
+    title: "Сопротивление материалов",
+
+    description:
+      "Практическое занятие · Сейчас идёт",
+
+    details:
+      ["11:30 — 13:05","📍 506/3"],
+
+    label: "До окончания",
+
+    remaining: 50 * 60,
+
+    total: 95 * 60
+
+  },
+
+  {
+
+    title: "Большая перемена ☕",
+
+    description:
+      "Следующая пара — Гидравлика",
+
+    details:
+      ["Начало в 13:35","📍 205/3г"],
+
+    label: "Осталось отдыхать",
+
+    remaining: 25 * 60,
+
+    total: 30 * 60
+
+  },
+
+  {
+
+    title: "Время собираться",
+
+    description:
+      "Первая пара начинается в 08:00",
+
+    details:
+      ["🚗 Выезд в 07:18","32 мин в пути"],
+
+    label: "До выезда",
+
+    remaining: 45 * 60,
+
+    total: 50 * 60
+
+  },
+
+  {
+
+    title: "Время отдыхать 🌙",
+
+    description:
+      "Завтра подъём в 06:28",
+
+    details:
+      ["Рекомендуемое время сна","22:28"],
+
+    label: "До сна",
+
+    remaining: 58 * 60,
+
+    total: 90 * 60
+
+  }
+
+];
+
+let liveIndex = 0;
+
+let deadline = 0;
+
+
+function renderLive() {
+
+  const mode = liveModes[liveIndex];
+
+  $("liveTitle").textContent =
+    mode.title;
+
+  $("liveDescription").textContent =
+    mode.description;
+
+  $("timerLabel").textContent =
+    mode.label;
+
+  $("liveDetails").replaceChildren();
+
+  mode.details.forEach(text => {
+
+    const element =
+      document.createElement("span");
+
+    element.textContent = text;
+
+    $("liveDetails").appendChild(element);
+
+  });
+
+  deadline =
+    Date.now() + mode.remaining * 1000;
+
+  updateTimer();
+
+}
+
+
+function changeLive() {
+
+  haptic();
+
+  liveIndex =
+    (liveIndex + 1) % liveModes.length;
+
+  renderLive();
+
+}
+
+
+function updateTimer() {
+
+  const remaining = Math.max(
+
+    0,
+
+    Math.ceil(
+      (deadline - Date.now()) / 1000
+    )
+
+  );
+
+  const hours = Math.floor(
+    remaining / 3600
+  );
+
+  const minutes = Math.floor(
+    remaining % 3600 / 60
+  );
+
+  const seconds = remaining % 60;
+
+  $("timer").textContent =
+
+    [hours,minutes,seconds]
+
+      .map(value =>
+        String(value).padStart(2,"0")
+      )
+
+      .join(":");
+
+  const total =
+    liveModes[liveIndex].total;
+
+  const percent = Math.max(
+
+    0,
+
+    Math.min(
+      100,
+      (1 - remaining / total) * 100
+    )
+
+  );
+
+  $("liveFill").style.width =
+    percent + "%";
+
+}
+
+
+// ========================================
+// Расписание
+// ========================================
+
+const schedule = [
+
+  [
+
+    [
+      "08:00","09:35",
+      "Физическая культура и спорт",
+      "Практическое занятие",
+      "101/ДС","#57e6af"
+    ],
+
+    [
+      "09:45","11:20",
+      "Физика",
+      "Консультация",
+      "443/1","#ffbc76"
+    ],
+
+    [
+      "11:30","13:05",
+      "Сопротивление материалов",
+      "Практическое занятие",
+      "506/3","#779cff"
+    ],
+
+    [
+      "13:35","15:10",
+      "Гидравлика и основы гидропневмосистем",
+      "Лекция",
+      "205/3г","#ae91ff"
+    ],
+
+    [
+      "15:20","16:55",
+      "Физика",
+      "Лабораторная работа",
+      "345о/1","#779cff"
+    ],
+
+    [
+      "17:05","18:40",
+      "Сопротивление материалов",
+      "Консультация",
+      "247/2","#ffbc76"
+    ]
+
+  ],
+
+  [],
+
+  [],
+
+  [
+
+    [
+      "11:30","13:05",
+      "Дополнительные главы математического анализа",
+      "Экзамен",
+      "354/3","#ff798f"
+    ]
+
+  ],
+
+  [
+
+    [
+      "08:00","09:35",
+      "Физика",
+      "Экзамен",
+      "428/1","#ff798f"
+    ]
+
+  ],
+
+  [],
+
+  []
+
+];
+
+
+function createElement(tag, className, text) {
+
+  const element = document.createElement(tag);
+
+  element.className = className;
+
+  if (text !== undefined) {
+
+    element.textContent = text;
+
+  }
+
+  return element;
+
+}
+
+
+function renderSchedule(index) {
+
+  const names = [
+    "Пн","Вт","Ср","Чт","Пт","Сб","Вс"
+  ];
+
+  $("week").replaceChildren();
+
+  names.forEach((name,i) => {
+
+    const button = createElement(
+
+      "button",
+
+      "day" + (i === index ? " selected" : ""),
+
+      name
+
+    );
+
+    const number = createElement(
+      "strong",
+      "",
+      21 + i
+    );
+
+    button.appendChild(number);
+
+    button.onclick = () => {
+
+      haptic();
+
+      renderSchedule(i);
+
+    };
+
+    $("week").appendChild(button);
+
+  });
+
+  $("lessons").replaceChildren();
+
+  if (!schedule[index].length) {
+
+    $("lessons").appendChild(
+
+      createElement(
+        "div",
+        "glass plan muted",
+
+        "На этот день нет демонстрационных данных."
+
+      )
+
+    );
+
+    return;
+
+  }
+
+  schedule[index].forEach(lesson => {
+
+    const card = createElement(
+      "div",
+      "glass schedule-item"
+    );
+
+    const time = createElement(
+      "div",
+      "schedule-time",
+      lesson[0]
+    );
+
+    time.appendChild(
+
+      createElement(
+        "small",
+        "",
+        lesson[1]
+      )
+
+    );
+
+    const line = createElement(
+      "div",
+      "schedule-line"
+    );
+
+    line.style.background = lesson[5];
+
+    const content = createElement(
+      "div",
+      ""
+    );
+
+    content.append(
+
+      createElement(
+        "div","item-title",lesson[2]
+      ),
+
+      createElement(
+        "div","muted",lesson[3]
+      ),
+
+      createElement(
+        "div","item-room","📍 " + lesson[4]
+      )
+
+    );
+
+    card.append(time,line,content);
+
+    $("lessons").appendChild(card);
+
+  });
+
+}
+
+
+// ========================================
+// Домашние задания
+// ========================================
+
+const tasks = [
+
+  {
+
+    subject: "Физика",
+
+    text: "Оформить лабораторную работу №4",
+
+    done: false
+
+  },
+
+  {
+
+    subject: "Сопротивление материалов",
+
+    text: "Выполнить расчётно-графическую работу",
+
+    done: false
+
+  },
+
+  {
+
+    subject: "Гидравлика",
+
+    text: "Подготовиться к защите работы",
+
+    done: false
+
+  },
+
+  {
+
+    subject: "Иностранный язык",
+
+    text: "Перевести технический текст",
+
+    done: true
+
+  }
+
+];
+
+
+function renderTasks() {
+
+  $("activeTasks").replaceChildren();
+
+  $("doneTasks").replaceChildren();
+
+  tasks.forEach(task => {
+
+    const card = createElement(
+
+      "div",
+
+      "glass task" +
+      (task.done ? " completed" : "")
+
+    );
+
+    const check = createElement(
+
+      "button",
+
+      "check",
+
+      task.done ? "✓" : ""
+
+    );
+
+    check.setAttribute(
+
+      "aria-label",
+
+      task.done
+        ? "Вернуть в работу"
+        : "Выполнить"
+
+    );
+
+    check.onclick = () => {
+
+      haptic();
+
+      task.done = !task.done;
+
+      renderTasks();
+
+      toast(
+
+        task.done
+          ? "Задание выполнено ✓"
+          : "Задание возвращено в работу"
+
+      );
+
+    };
+
+    const content =
+      createElement("div","");
+
+    content.append(
+
+      createElement(
+        "div","item-title",task.subject
+      ),
+
+      createElement(
+        "div","muted",task.text
+      )
+
+    );
+
+    card.append(check,content);
+
+    const list = task.done
+
+      ? $("doneTasks")
+
+      : $("activeTasks");
+
+    list.appendChild(card);
+
+  });
+
+  const done = tasks.filter(
+    task => task.done
+  ).length;
+
+  const percent = Math.round(
+    done / tasks.length * 100
+  );
+
+  $("activeCount").textContent =
+    tasks.length - done;
+
+  $("percent").textContent =
+    percent + "%";
+
+  $("progressText").textContent =
+
+    "Выполнено " + done +
+    " из " + tasks.length;
+
+  $("taskFill").style.width =
+    percent + "%";
+
+  $("ring").style.background =
+
+    "conic-gradient(" +
+
+    "var(--accent) 0%," +
+
+    "var(--accent2) " + percent + "%," +
+
+    "#ffffff10 " + percent + "%" +
+
+    ")";
+
+  if (done === tasks.length) {
+
+    $("activeTasks").textContent =
+      "Все задания выполнены! 🎉";
+
+  }
+
+  if (done === 0) {
+
+    $("doneTasks").textContent =
+      "Здесь пока пусто.";
+
+  }
+
+}
+
+
+// ========================================
+// Сервисы
+// ========================================
+
+const services = [
+
+  [
+    "🎓",
+    "Atmo Study",
+    "Экзамены и подготовка",
+    "exams"
+  ],
+
+  [
+    "🚗",
+    "Atmo Drive",
+    "Автомобиль и поездки",
+    "drive"
+  ],
+
+  [
+    "🌦️",
+    "Atmo Weather",
+    "Погода и рекомендации",
+    ""
+  ],
+
+  [
+    "🧪",
+    "Лабораторные работы",
+    "Отчёты и защита",
+    ""
+  ],
+
+  [
+    "📂",
+    "Atmo Space",
+    "Материалы и конспекты",
+    ""
+  ],
+
+  [
+    "⚙️",
+    "Atmo Engineer",
+    "Инженерные калькуляторы",
+    ""
+  ],
+
+  [
+    "📊",
+    "Atmo Insights",
+    "Персональная статистика",
+    ""
+  ],
+
+  [
+    "👥",
+    "Atmo Group",
+    "Учебная группа",
+    ""
+  ],
+
+  [
+    "🧠",
+    "Atmo Intelligence",
+    "ИИ-ассистент",
+    ""
+  ]
+
+];
+
+
+function renderServices() {
+
+  $("servicesList").replaceChildren();
+
+  services.forEach(service => {
+
+    const button = createElement(
+      "button",
+      "glass service"
+    );
+
+    const icon = createElement(
+      "div",
+      "service-icon",
+      service[0]
+    );
+
+    const content = createElement(
+      "div",
+      "service-content"
+    );
+
+    content.append(
+
+      createElement(
+        "div","item-title",service[1]
+      ),
+
+      createElement(
+        "div","muted",service[2]
+      )
+
+    );
+
+    const arrow = createElement(
+
+      "div",
+
+      "service-arrow",
+
+      service[3] ? "›" : "·"
+
+    );
+
+    button.append(icon,content,arrow);
+
+    button.onclick = () => {
+
+      if (service[3]) {
+
+        openPage(service[3]);
+
+      } else {
+
+        haptic();
+
+        toast("Раздел находится в разработке");
+
+      }
+
+    };
+
+    $("servicesList").appendChild(button);
+
+  });
+
+}
+
+
+// ========================================
+// Темы оформления
+// ========================================
+
+const allowedThemes = [
+  "midnight","oled","ocean","aurora"
+];
+
+
+function setTheme(theme, silent = false) {
+
+  if (!allowedThemes.includes(theme)) {
+
+    theme = "midnight";
+
+  }
+
+  document.body.dataset.theme = theme;
+
+  document.querySelectorAll(".theme")
+    .forEach(button => {
+
+      button.classList.toggle(
+
+        "selected",
+
+        button.dataset.themeName === theme
+
+      );
+
+    });
+
+  try {
+
+    localStorage.setItem(
+      "atmo_theme",
+      theme
+    );
+
+  } catch (error) {}
+
+  if (!silent) {
+
+    haptic();
+
+    toast("Тема оформления изменена");
+
+  }
+
+}
+
+
+function restoreTheme() {
+
+  let theme = "midnight";
+
+  try {
+
+    theme = localStorage.getItem(
+      "atmo_theme"
+    ) || "midnight";
+
+  } catch (error) {}
+
+  setTheme(theme,true);
+
+}
+
+
+// ========================================
+// 2ГИС
+// ========================================
+
+function openMap() {
+
+  const url =
+
+    "https://2gis.ru/chelyabinsk/search/" +
+
+    encodeURIComponent("ЮУрГУ");
+
+  if (inTelegram) {
+
+    tg.openLink(url);
+
+  } else {
+
+    window.open(url,"_blank","noopener");
+
+  }
+
+}
+
+
+// ========================================
+// Всплывающие сообщения
+// ========================================
+
+let toastTimeout;
+
+function toast(text) {
+
+  $("toast").textContent = text;
+
+  $("toast").classList.add("show");
+
+  clearTimeout(toastTimeout);
+
+  toastTimeout = setTimeout(() => {
+
+    $("toast").classList.remove("show");
+
+  },2400);
+
+}
+
+
+// ========================================
+// Запуск приложения
+// ========================================
+
+function startAtmo() {
+
+  initTelegram();
+
+  restoreTheme();
+
+  greeting();
+
+  renderLive();
+
+  renderSchedule(0);
+
+  renderTasks();
+
+  renderServices();
+
+  setInterval(updateTimer,1000);
+
+  setInterval(greeting,60000);
+
+}
+
+try {
+
+  startAtmo();
+
+} catch (error) {
+
+  console.error(error);
+
+  toast("Ошибка запуска интерфейса");
+
+} finally {
+
+  setTimeout(() => {
+
+    $("splash").classList.add("hidden");
+
+  },650);
+
+}
+
+</script>
+
+</body>
+
+</html>
