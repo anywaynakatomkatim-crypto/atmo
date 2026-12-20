@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-
+<link rel="stylesheet" href="./schedule.css?v=105">
 <head>
 
 <meta charset="UTF-8">
@@ -1932,36 +1932,134 @@ h1 {
 
   <!-- РАСПИСАНИЕ -->
 
-  <section class="page" id="schedule">
+ <!-- ======================================= -->
+<!-- ATMO SMART SCHEDULE v1.0.5              -->
+<!-- ======================================= -->
 
-    <h1>Расписание</h1>
+<section class="page" id="schedule">
 
-    <div class="muted">
+  <div id="atmoSchedule">
 
-      Демонстрация · 21–27 декабря 2026
+    <div class="sch-header">
+
+      <div>
+
+        <h1 class="sch-title">
+          Расписание
+        </h1>
+
+        <div
+          class="sch-subtitle"
+          id="schSubtitle"
+        >
+          Atmo Smart Schedule
+        </div>
+
+      </div>
+
+      <button
+        class="sch-icon-button"
+        id="schRefresh"
+        type="button"
+        aria-label="Обновить расписание"
+      >
+        <span id="schRefreshIcon">↻</span>
+      </button>
 
     </div>
 
-    <div class="week" id="week"></div>
+    <div id="schCalendarArea" hidden>
 
-    <div id="lessons"></div>
+      <div class="sch-month-row">
 
-    <div class="version">
+        <div
+          class="sch-month"
+          id="schMonth"
+        ></div>
 
-      <a
-        href="https://www.susu.ru/students/schedules/1048/group/3252"
-        target="_blank"
-        rel="noopener"
-        style="color:var(--accent)">
+        <div class="sch-month-actions">
 
-        Источник расписания — ЮУрГУ
+          <button
+            class="sch-month-button"
+            id="schPrevious"
+            type="button"
+            aria-label="Предыдущая неделя"
+          >
+            ‹
+          </button>
 
-      </a>
+          <button
+            class="sch-month-button sch-today-button"
+            id="schToday"
+            type="button"
+          >
+            Сегодня
+          </button>
+
+          <button
+            class="sch-month-button"
+            id="schNext"
+            type="button"
+            aria-label="Следующая неделя"
+          >
+            ›
+          </button>
+
+        </div>
+
+      </div>
+
+      <div
+        class="sch-calendar"
+        id="schCalendar"
+      ></div>
+
+      <div class="sch-filters">
+
+        <button
+          class="sch-filter is-active"
+          data-sch-filter="all"
+          type="button"
+        >
+          Все
+        </button>
+
+        <button
+          class="sch-filter"
+          data-sch-filter="required"
+          type="button"
+        >
+          Без консультаций
+        </button>
+
+        <button
+          class="sch-filter"
+          data-sch-filter="exams"
+          type="button"
+        >
+          Экзамены
+        </button>
+
+      </div>
 
     </div>
 
-  </section>
+    <div id="schContent">
 
+      <div class="sch-skeleton"></div>
+      <div class="sch-skeleton"></div>
+      <div class="sch-skeleton"></div>
+
+    </div>
+
+    <div
+      class="sch-footer"
+      id="schFooter"
+    ></div>
+
+  </div>
+
+</section>
 
   <!-- ЗАДАНИЯ -->
 
@@ -2626,7 +2724,7 @@ function openPage(page) {
 
   target.classList.add("active");
 
-  const selected = ["drive","exams"]
+  const selected = ["drive", "exams"]
     .includes(page)
       ? "services"
       : page;
@@ -2644,10 +2742,31 @@ function openPage(page) {
 
     });
 
-  window.scrollTo(0,0);
+  window.scrollTo(0, 0);
+
+  // ==========================================
+  // ATMO SMART SCHEDULE
+  // ==========================================
+
+  if (
+    page === "schedule" &&
+    window.AtmoSchedule
+  ) {
+
+    window.AtmoSchedule.open();
+
+  }
+
+  if (
+    page !== "schedule" &&
+    window.AtmoSchedule
+  ) {
+
+    window.AtmoSchedule.closeSheet();
+
+  }
 
 }
-
 
 // ========================================
 // Приветствие
@@ -3154,6 +3273,22 @@ function renderSchedule(index) {
 
   });
 
+}// ============================================
+// ATMO SMART SCHEDULE v1.0.5
+// Совместимость с основным приложением
+// ============================================
+
+function renderSchedule(index) {
+
+  if (
+    window.AtmoSchedule &&
+    typeof window.AtmoSchedule.render === "function"
+  ) {
+
+    window.AtmoSchedule.render();
+
+  }
+
 }
 
 
@@ -3653,6 +3788,9 @@ try {
 
 <!-- ATMO IDENTITY -->
 <script src="./profile.js?v=104"></script>
+
+<!-- ATMO SMART SCHEDULE -->
+<script src="./schedule.js?v=105"></script>
 
 </body>
 </html>
